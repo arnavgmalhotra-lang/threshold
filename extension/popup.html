@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Threshold</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Chrome uses the initial viewport to size action popups. Keep a fixed
+       preferred width so the popup cannot collapse into a narrow strip. */
+    html, body { width: 380px; min-width: 380px; max-width: none; }
+  </style>
 </head>
 <body class="popup-body">
   <div class="popup-shell">
