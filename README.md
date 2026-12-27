@@ -12,8 +12,24 @@ A calm, local-first Chrome extension inspired by **Threshold: Screen Time Pause*
 - Keeps a session journal, weekly usage chart, intention score, and under-limit streak.
 - Includes a toolbar popup, a full settings dashboard, light/dark themes, and JSON export.
 - Uses no account, analytics, advertising, or network requests. Intentions and history stay in `chrome.storage.local`.
+- Isolates the in-page visit pill and check-in in a shadow root so website CSS cannot distort them.
 
-## Install in Chrome
+## Download and install
+
+The downloadable artifacts are in [`downloads/`](downloads/):
+
+- **`threshold-web-app.html`** — a single local HTML file. Double-click it to open the standalone Today, Pause, Sessions, and Settings app. It needs no server, account, payment, or internet connection. Its data is stored separately in browser local storage. This mode tracks local visits; it does not automatically block websites.
+- **`threshold-chrome-extension.zip`** — the Chrome MV3 extension package. Extract it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the extracted folder itself. That folder must contain `manifest.json` at its root; do not select the ZIP or an outer folder.
+
+The extension pauses selected HTTP(S) websites in Chrome tabs. Neither download provides system-wide blocking across Mac apps. The standalone app and extension use separate local data.
+
+To rebuild both downloads with Python’s standard library:
+
+```sh
+npm run build
+```
+
+## Chrome development install
 
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode**.

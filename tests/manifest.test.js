@@ -15,7 +15,7 @@ test('Manifest V3 references only files that exist', () => {
     manifest.options_ui.page,
     ...Object.values(manifest.icons),
     ...Object.values(manifest.action.default_icon),
-    ...manifest.content_scripts.flatMap((script) => [...script.js, ...script.css])
+    ...manifest.content_scripts.flatMap((script) => [...script.js, ...(script.css || [])])
   ];
   files.forEach((file) => assert.ok(fs.existsSync(path.join(extension, file)), `Missing ${file}`));
   assert.ok(!manifest.permissions.includes('windows'), 'chrome.windows needs no manifest permission');
@@ -28,4 +28,12 @@ test('extension has no remote script or stylesheet dependencies', () => {
     const references = [...html.matchAll(/(?:src|href)="(https?:)?\/\//g)];
     assert.equal(references.length, 0, `${file} should be self-contained`);
   });
+});
+
+test('in-page UI is isolated from host page CSS', () => {
+  const content = fs.readFileSync(path.join(extension, 'content.js'), 'utf8');
+  assert.match(content, /attachShadow\(\{ mode: 'open' \}\)/);
+  assert.match(content, /ThresholdContentStyles/);
+  assert.ok(manifest.content_scripts[0].js.includes('content-styles.js'));
+  assert.ok(fs.existsSync(path.join(extension, 'content-styles.js')));
 });

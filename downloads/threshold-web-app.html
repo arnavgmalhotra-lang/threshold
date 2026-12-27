@@ -1,0 +1,1732 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Threshold — Standalone web app</title>
+  <style>:root {
+  color-scheme: dark;
+  --bg: #101511;
+  --bg-soft: #151c17;
+  --panel: #19221c;
+  --panel-raised: #202b23;
+  --line: rgba(232, 239, 224, .12);
+  --line-strong: rgba(232, 239, 224, .22);
+  --ink: #f1f0e7;
+  --muted: #9ca89b;
+  --faint: #728073;
+  --green: #b7d7b0;
+  --green-bright: #d0e8c8;
+  --green-dark: #23372a;
+  --warm: #d8c39c;
+  --danger: #d58b78;
+  --shadow: 0 24px 70px rgba(0, 0, 0, .22);
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--bg); }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f3ec;
+  --bg-soft: #e9ede3;
+  --panel: #fbfcf6;
+  --panel-raised: #ffffff;
+  --line: rgba(30, 50, 35, .12);
+  --line-strong: rgba(30, 50, 35, .22);
+  --ink: #1c2b20;
+  --muted: #637265;
+  --faint: #879387;
+  --green: #547c55;
+  --green-bright: #365b3b;
+  --green-dark: #dce9d5;
+  --warm: #9a7950;
+  --danger: #a95648;
+  --shadow: 0 24px 70px rgba(40, 60, 40, .1);
+}
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+::selection { background: var(--green); color: #152017; }
+
+.app-shell { width: min(1180px, calc(100% - 64px)); margin: 0 auto; }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 86px;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; }
+.brand-mark {
+  position: relative;
+  display: inline-block;
+  width: 25px;
+  height: 31px;
+  flex: 0 0 auto;
+  border: 1.7px solid var(--green);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: -1px;
+  height: 5px;
+  border-top: 1px solid var(--green);
+  opacity: .65;
+}
+.brand-word { font-family: var(--serif); font-size: 27px; letter-spacing: -.04em; line-height: 1; }
+.brand-tag { color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin-left: 2px; }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.local-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.local-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(183, 215, 176, .08); }
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .18s, border-color .18s, background .18s;
+}
+.icon-button:hover { color: var(--ink); border-color: var(--line-strong); background: var(--panel); }
+.icon-button svg { width: 16px; height: 16px; }
+
+.main-nav { display: flex; align-items: center; gap: 4px; }
+.nav-button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color .18s, background .18s;
+}
+.nav-button:hover { color: var(--ink); background: var(--panel); }
+.nav-button.active { color: var(--green-bright); background: var(--green-dark); }
+body[data-theme="light"] .nav-button.active { color: #315b38; }
+
+.page-header { padding: 54px 0 34px; }
+.eyebrow { margin: 0 0 12px; color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; }
+.display-title { margin: 0; max-width: 720px; font-family: var(--serif); font-size: clamp(38px, 5vw, 60px); font-weight: 400; letter-spacing: -.055em; line-height: 1.04; }
+.display-title em { color: var(--green); font-weight: 400; }
+.page-subtitle { max-width: 540px; margin: 17px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 38px 0 17px; }
+.section-heading h2 { margin: 0; font-family: var(--serif); font-size: 25px; font-weight: 400; letter-spacing: -.035em; }
+.section-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+.text-button { padding: 0; border: 0; background: transparent; color: var(--green); font-size: 12px; cursor: pointer; }
+.text-button:hover { color: var(--green-bright); text-decoration: underline; text-underline-offset: 4px; }
+
+.card { border: 1px solid var(--line); border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr); gap: 18px; }
+.day-card { position: relative; min-height: 290px; overflow: hidden; padding: 30px; }
+.day-card-copy { position: relative; z-index: 2; max-width: 55%; }
+.card-label { color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.big-number { display: flex; align-items: baseline; gap: 9px; margin: 17px 0 4px; font-family: var(--serif); font-size: 70px; font-weight: 400; letter-spacing: -.07em; line-height: .95; }
+.big-number small { color: var(--muted); font-family: var(--sans); font-size: 14px; font-weight: 400; letter-spacing: 0; }
+.day-card .progress-track { max-width: 260px; margin-top: 25px; }
+.progress-track { height: 5px; overflow: hidden; border-radius: 99px; background: var(--line); }
+.progress-fill { height: 100%; border-radius: inherit; background: var(--green); transition: width .4s ease; }
+.progress-caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 9px; color: var(--muted); font-size: 11px; }
+.day-card-actions { display: flex; align-items: center; gap: 16px; margin-top: 27px; }
+.primary-button, .secondary-button, .danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform .18s, background .18s, border-color .18s, opacity .18s;
+}
+.primary-button { border: 1px solid var(--green); background: var(--green); color: #17221a; }
+.primary-button:hover { background: var(--green-bright); border-color: var(--green-bright); transform: translateY(-1px); }
+.primary-button:disabled { cursor: not-allowed; opacity: .38; transform: none; }
+.secondary-button { border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }
+.secondary-button:hover { background: var(--panel-raised); border-color: var(--green); }
+.danger-button { border: 1px solid rgba(213, 139, 120, .25); background: transparent; color: var(--danger); }
+.danger-button:hover { background: rgba(213, 139, 120, .08); }
+.button-small { min-height: 32px; padding: 7px 11px; font-size: 11px; }
+.arch-scene {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 52%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 63%, rgba(216, 195, 156, .72) 0%, rgba(155, 172, 137, .58) 18%, rgba(60, 90, 65, .5) 38%, transparent 65%),
+    linear-gradient(180deg, #2c4035 0%, #1b2b22 58%, #111a14 100%);
+}
+.arch-scene::before, .arch-scene::after {
+  content: "";
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 130px;
+  border-radius: 50% 50% 0 0;
+  background: #111a14;
+}
+.arch-scene::before { bottom: -78px; transform: rotate(7deg); }
+.arch-scene::after { bottom: -105px; left: -45%; transform: rotate(-9deg); background: #0c130e; }
+.arch-shape {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: -25px;
+  width: 142px;
+  height: 190px;
+  transform: translateX(-50%);
+  border: 2px solid rgba(229, 235, 215, .52);
+  border-bottom: 0;
+  border-radius: 76px 76px 0 0;
+  box-shadow: 0 0 0 8px rgba(229, 235, 215, .035), 0 0 0 16px rgba(229, 235, 215, .025);
+}
+.arch-scene .site-badge { bottom: 35px; }
+.site-badge {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 12px;
+  background: rgba(244, 241, 232, .92);
+  color: #1a241d;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, .2);
+}
+.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.stat-card { min-height: 135px; padding: 22px; }
+.stat-icon { display: grid; place-items: center; width: 29px; height: 29px; margin-bottom: 17px; border: 1px solid var(--line); border-radius: 9px; color: var(--green); font-family: var(--serif); font-size: 17px; }
+.stat-value { font-family: var(--serif); font-size: 32px; letter-spacing: -.05em; line-height: 1; }
+.stat-value small { color: var(--muted); font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
+.stat-label { margin-top: 8px; color: var(--muted); font-size: 11px; }
+.lower-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+.chart-card, .recent-card { min-width: 0; padding: 24px; }
+.card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 23px; }
+.card-title-row h3 { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 400; letter-spacing: -.03em; }
+.card-title-row span { color: var(--muted); font-size: 11px; }
+.bar-chart { display: flex; align-items: end; gap: 12px; height: 155px; padding-top: 10px; }
+.bar-column { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: end; gap: 9px; height: 100%; min-width: 0; }
+.bar-value { color: var(--faint); font-size: 9px; font-variant-numeric: tabular-nums; }
+.bar { width: min(28px, 70%); min-height: 4px; border-radius: 5px 5px 2px 2px; background: var(--green); opacity: .75; transition: height .4s, opacity .2s; }
+.bar-column:hover .bar { opacity: 1; }
+.bar-column.is-today .bar { background: var(--warm); opacity: 1; }
+.bar-label { color: var(--muted); font-size: 10px; }
+.session-list { display: grid; min-width: 0; gap: 0; }
+.session-row { display: flex; align-items: center; gap: 13px; width: 100%; min-width: 0; padding: 15px 0; border-top: 1px solid var(--line); }
+.session-row:first-child { border-top: 0; padding-top: 0; }
+.session-row:last-child { padding-bottom: 0; }
+.session-icon, .site-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--panel-raised);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+.session-copy { min-width: 0; flex: 1; }
+.session-site { color: var(--muted); font-size: 10px; }
+.session-intention { overflow: hidden; margin-top: 2px; color: var(--ink); font-family: var(--serif); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.session-meta { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; color: var(--muted); font-size: 10px; }
+.outcome-badge { display: inline-flex; align-items: center; padding: 4px 7px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: 9px; white-space: nowrap; }
+.outcome-badge.completed { border-color: rgba(183, 215, 176, .25); color: var(--green); }
+.outcome-badge.not { border-color: rgba(213, 139, 120, .25); color: var(--danger); }
+.empty-state { padding: 34px 10px; color: var(--muted); text-align: center; }
+.empty-state .empty-arch { width: 33px; height: 41px; margin: 0 auto 15px; border: 1px solid var(--green); border-bottom: 0; border-radius: 18px 18px 0 0; opacity: .6; }
+.empty-state h3 { margin: 0 0 6px; color: var(--ink); font-family: var(--serif); font-size: 22px; font-weight: 400; }
+.empty-state p { max-width: 320px; margin: 0 auto; font-size: 12px; }
+
+/* Sites and settings */
+.view { display: none; }
+.view.active { display: block; animation: fade-in .25s ease; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.settings-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+.settings-card { padding: 26px; }
+.settings-card h2 { margin: 0 0 5px; font-family: var(--serif); font-size: 26px; font-weight: 400; letter-spacing: -.035em; }
+.settings-card > p { margin: 0 0 25px; color: var(--muted); font-size: 12px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+.field { display: grid; gap: 7px; }
+.field.full { grid-column: 1 / -1; }
+.field label, .field-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+.field input, .field select, .field textarea, .input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  outline: none;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-size: 13px;
+  transition: border-color .18s, background .18s;
+}
+.field input:focus, .field select:focus, .field textarea:focus, .input:focus { border-color: var(--green); background: var(--panel-raised); }
+.field textarea { min-height: 92px; resize: vertical; }
+.field-hint { color: var(--faint); font-size: 10px; line-height: 1.5; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 0; border-top: 1px solid var(--line); }
+.toggle-row:first-of-type { border-top: 0; }
+.toggle-copy strong { display: block; font-size: 13px; font-weight: 600; }
+.toggle-copy span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.switch { position: relative; display: inline-block; width: 38px; height: 22px; flex: 0 0 auto; }
+.switch input { width: 0; height: 0; opacity: 0; }
+.switch-slider { position: absolute; inset: 0; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--bg-soft); cursor: pointer; transition: .2s; }
+.switch-slider::before { content: ""; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; border-radius: 50%; background: var(--muted); transition: .2s; }
+.switch input:checked + .switch-slider { border-color: var(--green); background: var(--green); }
+.switch input:checked + .switch-slider::before { transform: translateX(16px); background: #17221a; }
+.site-list { display: grid; gap: 10px; margin-top: 20px; }
+.site-row { display: flex; align-items: center; gap: 13px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg-soft); }
+.site-row .site-icon { width: 39px; height: 39px; }
+.site-row-copy { min-width: 0; flex: 1; }
+.site-row-name { font-size: 13px; font-weight: 650; }
+.site-row-host { margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.site-limit { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+.site-limit input { width: 57px; min-height: 32px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); font-size: 11px; text-align: right; }
+.remove-site { width: 28px; height: 28px; border: 0; background: transparent; color: var(--faint); cursor: pointer; font-size: 18px; }
+.remove-site:hover { color: var(--danger); }
+.add-site-form { display: flex; gap: 9px; margin-top: 22px; }
+.add-site-form .input { flex: 1; }
+.settings-note { padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg-soft); color: var(--muted); font-size: 11px; line-height: 1.7; }
+.settings-note strong { color: var(--ink); font-weight: 600; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+.journal-list { display: grid; gap: 12px; }
+.journal-entry { display: flex; align-items: flex-start; gap: 16px; padding: 21px; }
+.journal-entry .session-icon { width: 42px; height: 42px; }
+.journal-copy { min-width: 0; flex: 1; }
+.journal-topline { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 10px; }
+.journal-intention { margin: 8px 0 10px; font-family: var(--serif); font-size: 20px; line-height: 1.3; }
+.journal-bottom { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 10px; }
+.filter-row { display: flex; gap: 8px; margin-bottom: 18px; }
+.filter-button { padding: 7px 11px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
+.filter-button.active { border-color: var(--green); color: var(--green); background: var(--green-dark); }
+
+/* Popup */
+.popup-body { width: 380px; max-width: 100vw; min-height: 480px; max-height: 600px; overflow-y: auto; scrollbar-width: thin; background: var(--bg); }
+.popup-shell { padding: 0 20px 20px; }
+.popup-header { display: flex; align-items: center; justify-content: space-between; min-height: 70px; border-bottom: 1px solid var(--line); }
+.popup-header .brand-word { font-size: 25px; }
+.popup-header .brand-mark { width: 22px; height: 27px; }
+.popup-content { padding-top: 20px; }
+.popup-greeting { margin: 0 0 17px; color: var(--muted); font-size: 11px; }
+.popup-day { position: relative; overflow: hidden; padding: 21px; }
+.popup-day .big-number { margin-top: 12px; font-size: 50px; }
+.popup-day .arch-scene { width: 48%; opacity: .65; }
+.popup-day .arch-shape { width: 100px; height: 135px; border-radius: 54px 54px 0 0; }
+.popup-day .day-card-copy { max-width: 62%; }
+.popup-day .day-card-actions { margin-top: 18px; }
+.popup-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.popup-stat { padding: 13px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-align: center; }
+.popup-stat strong { display: block; font-family: var(--serif); font-size: 23px; font-weight: 400; }
+.popup-stat span { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+.popup-section-title { display: flex; justify-content: space-between; align-items: center; margin: 23px 0 10px; }
+.popup-section-title h3 { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 400; }
+.popup-section-title button { font-size: 10px; }
+.popup-site-list { display: grid; gap: 7px; }
+.popup-site { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.popup-site:first-child { border-top: 0; }
+.popup-site .site-icon { width: 30px; height: 30px; border-radius: 9px; font-size: 9px; }
+.popup-site-name { flex: 1; font-size: 12px; }
+.popup-site .switch { transform: scale(.85); transform-origin: right center; }
+.popup-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 21px; padding-top: 15px; border-top: 1px solid var(--line); color: var(--faint); font-size: 9px; }
+.popup-footer button { padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 10px; cursor: pointer; }
+.active-visit-card { position: relative; overflow: hidden; padding: 20px; }
+.active-visit-top { display: flex; align-items: center; gap: 11px; }
+.active-visit-top .site-icon { width: 39px; height: 39px; }
+.active-visit-title { flex: 1; }
+.active-visit-title strong { display: block; font-size: 13px; }
+.active-visit-title span { color: var(--muted); font-size: 10px; }
+.active-visit-timer { margin: 23px 0 5px; color: var(--green); font-family: var(--serif); font-size: 43px; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.active-visit-intention { margin: 12px 0 19px; color: var(--muted); font-family: var(--serif); font-size: 17px; font-style: italic; }
+.active-visit-actions { display: flex; gap: 8px; }
+.active-visit-actions > * { flex: 1; }
+
+/* Pause screen */
+.pause-body { min-height: 100vh; overflow-x: hidden; background: #111a14; }
+.pause-body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 36%, rgba(210, 190, 145, .36), transparent 34%),
+    radial-gradient(ellipse at 50% 60%, rgba(122, 153, 119, .28), transparent 55%),
+    linear-gradient(180deg, #2b3d34 0%, #1b2a22 48%, #101711 100%);
+}
+.pause-shell { width: min(560px, calc(100% - 40px)); min-height: 100vh; margin: 0 auto; padding: 27px 0 25px; }
+.pause-topbar { display: flex; align-items: center; justify-content: space-between; }
+.pause-topbar .brand-word { color: #f1f0e7; font-size: 24px; }
+.pause-topbar .brand-mark { border-color: #b7d7b0; width: 22px; height: 27px; }
+.pause-topbar .local-pill { color: #a8b5a7; font-size: 9px; }
+.pause-main { display: flex; flex-direction: column; align-items: center; padding-top: 32px; text-align: center; }
+.pause-site { display: inline-flex; align-items: center; gap: 8px; color: #d5ded0; font-size: 12px; }
+.pause-site-icon { display: inline-grid; place-items: center; width: 25px; height: 25px; border: 1px solid rgba(255,255,255,.35); border-radius: 7px; background: rgba(244,241,232,.9); color: #1a241d; font-size: 8px; font-weight: 800; }
+.pause-scene { position: relative; width: 230px; height: 215px; margin: 13px auto 0; }
+.pause-scene::before, .pause-scene::after { content: ""; position: absolute; left: -60px; width: 350px; height: 100px; border-radius: 50% 50% 0 0; background: #111a14; }
+.pause-scene::before { bottom: -45px; transform: rotate(8deg); }
+.pause-scene::after { bottom: -74px; left: -100px; transform: rotate(-8deg); background: #0d140f; }
+.pause-arch { position: absolute; z-index: 1; left: 50%; bottom: -16px; width: 158px; height: 202px; transform: translateX(-50%); border: 2px solid rgba(229, 235, 215, .58); border-bottom: 0; border-radius: 82px 82px 0 0; box-shadow: 0 0 0 9px rgba(229,235,215,.035), 0 0 0 18px rgba(229,235,215,.025); }
+.pause-scene .site-badge { bottom: 35px; width: 43px; height: 43px; }
+.pause-count { position: relative; z-index: 2; margin-top: -4px; color: #e8eddf; font-family: var(--serif); font-size: 38px; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.pause-count-label { position: relative; z-index: 3; margin-top: 2px; color: #9ead9d; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.pause-question { margin: 22px 0 5px; color: #f1f0e7; font-family: var(--serif); font-size: 32px; font-weight: 400; letter-spacing: -.045em; line-height: 1.1; }
+.pause-subtitle { max-width: 370px; margin: 0 auto 20px; color: #a8b5a7; font-size: 12px; line-height: 1.6; }
+.pause-form { width: 100%; text-align: left; }
+.pause-form .field label { color: #b5c0b1; }
+.pause-form .field input, .pause-form .field textarea { border-color: rgba(232,239,224,.2); background: rgba(16, 25, 18, .38); color: #f1f0e7; }
+.pause-form .field input::placeholder, .pause-form .field textarea::placeholder { color: #7f9080; }
+.reason-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 11px 0 18px; }
+.reason-chip { padding: 6px 9px; border: 1px solid rgba(232,239,224,.16); border-radius: 99px; background: rgba(232,239,224,.04); color: #b5c0b1; font-size: 10px; cursor: pointer; }
+.reason-chip:hover, .reason-chip.selected { border-color: #b7d7b0; color: #d0e8c8; background: rgba(183,215,176,.1); }
+.duration-label { display: flex; justify-content: space-between; align-items: center; margin: 0 0 9px; color: #b5c0b1; font-size: 11px; }
+.duration-label span { color: #829282; font-size: 10px; }
+.duration-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.duration-option { min-height: 42px; border: 1px solid rgba(232,239,224,.17); border-radius: 10px; background: rgba(232,239,224,.04); color: #c4cec0; font-size: 12px; cursor: pointer; }
+.duration-option:hover { border-color: rgba(183,215,176,.6); }
+.duration-option.selected { border-color: #b7d7b0; background: #b7d7b0; color: #17221a; font-weight: 700; }
+.pause-actions { display: grid; gap: 9px; margin-top: 19px; }
+.pause-actions .primary-button, .pause-actions .secondary-button { width: 100%; min-height: 45px; }
+.pause-actions .secondary-button { border-color: rgba(232,239,224,.18); color: #c4cec0; }
+.pause-actions .secondary-button:hover { background: rgba(232,239,224,.07); }
+.pause-footnote { margin: 17px 0 0; color: #788a79; font-size: 10px; text-align: center; }
+.pause-error { min-height: 18px; margin: 9px 0 0; color: #e0a18e; font-size: 11px; text-align: center; }
+.pause-preview-note { margin: 0 0 15px; padding: 9px 12px; border: 1px solid rgba(216,195,156,.25); border-radius: 9px; color: #d8c39c; font-size: 10px; text-align: center; }
+
+/* Toast and small utilities */
+.toast { position: fixed; z-index: 100; left: 50%; bottom: 25px; max-width: calc(100% - 30px); padding: 11px 16px; transform: translate(-50%, 15px); border: 1px solid var(--line-strong); border-radius: 11px; background: var(--panel-raised); box-shadow: var(--shadow); color: var(--ink); font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+.muted { color: var(--muted); }
+.green { color: var(--green); }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@media (max-width: 850px) {
+  .app-shell { width: min(100% - 36px, 680px); }
+  .topbar { flex-wrap: wrap; gap: 12px; padding: 17px 0; }
+  .main-nav { order: 3; width: 100%; overflow-x: auto; }
+  .page-header { padding-top: 35px; }
+  .overview-grid, .lower-grid, .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .day-card-copy { max-width: 58%; }
+  .stats-grid { gap: 10px; }
+  .stat-card { padding: 17px; }
+}
+@media (max-width: 560px) {
+  .app-shell { width: calc(100% - 28px); }
+  .brand-tag, .local-pill { display: none; }
+  .page-header { padding: 30px 0 25px; }
+  .display-title { font-size: 39px; }
+  .day-card { min-height: 330px; padding: 23px; }
+  .day-card-copy { max-width: 100%; }
+  .day-card .arch-scene { top: auto; left: 0; width: 100%; height: 145px; opacity: .55; }
+  .day-card .arch-shape { height: 130px; width: 100px; bottom: -35px; }
+  .day-card .day-card-actions { position: relative; z-index: 3; }
+  .stats-grid { grid-template-columns: minmax(0, 1fr); }
+  .stat-card { min-height: 0; }
+  .stat-icon { margin-bottom: 10px; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .site-row { flex-wrap: wrap; }
+  .site-limit { margin-left: 52px; }
+  .add-site-form { flex-direction: column; }
+  .journal-entry { padding: 16px; }
+  .journal-topline { flex-direction: column; gap: 4px; }
+  .pause-shell { width: calc(100% - 30px); padding-top: 20px; }
+  .pause-main { padding-top: 23px; }
+  .pause-scene { height: 180px; width: 200px; }
+  .pause-arch { width: 135px; height: 175px; }
+  .pause-question { font-size: 29px; }
+  .popup-body { width: 380px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+  <style>#threshold-content-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f4f1e8;
+  --threshold-ink: #f4f1e8;
+  --threshold-muted: #a8b0a5;
+  --threshold-green: #b7d7b0;
+}
+
+#threshold-content-root *,
+#threshold-content-root *::before,
+#threshold-content-root *::after { box-sizing: border-box; }
+
+#threshold-content-root button {
+  pointer-events: auto;
+  font: inherit;
+  cursor: pointer;
+}
+
+.threshold-pill {
+  pointer-events: auto;
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 44px));
+  padding: 9px 10px 9px 12px;
+  border: 1px solid rgba(244, 241, 232, .18);
+  border-radius: 16px;
+  background: rgba(18, 24, 20, .88);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .24);
+  backdrop-filter: blur(18px);
+  color: var(--threshold-ink);
+  font-size: 12px;
+}
+
+.threshold-pill-arch {
+  width: 25px;
+  height: 29px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--threshold-green);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  opacity: .9;
+}
+
+.threshold-pill-copy { min-width: 0; }
+.threshold-pill-site { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.threshold-pill-intention { color: var(--threshold-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+.threshold-pill-time { margin-left: auto; color: var(--threshold-green); font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.threshold-pill-end { border: 0; border-left: 1px solid rgba(244, 241, 232, .16); background: transparent; color: var(--threshold-muted); padding: 5px 4px 5px 10px; font-size: 11px; }
+.threshold-pill-end:hover { color: var(--threshold-ink); }
+
+.threshold-review-overlay {
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(173, 199, 181, .22), transparent 52%),
+    linear-gradient(180deg, #26332e 0%, #17221d 48%, #101511 100%);
+  color: var(--threshold-ink);
+}
+
+.threshold-review-card {
+  width: min(100%, 520px);
+  text-align: center;
+}
+
+.threshold-review-visual {
+  position: relative;
+  height: 210px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 232, .12);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, transparent 48%, rgba(8, 14, 10, .5) 49%, rgba(8, 14, 10, .85) 100%),
+    radial-gradient(ellipse at 50% 62%, #c4b68d 0%, #788b76 25%, #344b40 52%, transparent 70%),
+    linear-gradient(180deg, #33463e, #17231d);
+}
+
+.threshold-review-visual::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -45px;
+  height: 115px;
+  border-radius: 50% 50% 0 0;
+  background: #111a14;
+  transform: rotate(-4deg);
+}
+
+.threshold-review-arch {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: -26px;
+  width: 142px;
+  height: 182px;
+  transform: translateX(-50%);
+  border: 2px solid rgba(229, 235, 215, .55);
+  border-bottom: 0;
+  border-radius: 76px 76px 0 0;
+  box-shadow: 0 0 0 8px rgba(229, 235, 215, .035), 0 0 0 16px rgba(229, 235, 215, .025);
+}
+
+.threshold-review-site-icon {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 42px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 12px;
+  background: rgba(244, 241, 232, .92);
+  color: #1a241d;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, .2);
+}
+
+.threshold-review-eyebrow { margin: 0 0 8px; color: var(--threshold-green); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.threshold-review-title { margin: 0; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: clamp(30px, 5vw, 42px); font-weight: 400; letter-spacing: -.03em; }
+.threshold-review-intention { margin: 12px auto 22px; max-width: 390px; color: #c4ccc0; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: 18px; font-style: italic; line-height: 1.4; }
+.threshold-review-actions { display: grid; gap: 9px; }
+.threshold-review-actions button { width: 100%; padding: 13px 16px; border: 1px solid rgba(244, 241, 232, .15); border-radius: 12px; background: rgba(244, 241, 232, .06); color: var(--threshold-ink); text-align: left; font-size: 14px; transition: background .18s, border-color .18s; }
+.threshold-review-actions button:hover { background: rgba(183, 215, 176, .14); border-color: rgba(183, 215, 176, .5); }
+.threshold-review-actions button:first-child { background: var(--threshold-green); border-color: var(--threshold-green); color: #17221b; font-weight: 700; }
+.threshold-review-actions button:first-child:hover { background: #c9e3c2; }
+.threshold-review-note { margin: 16px 0 0; color: #89958a; font-size: 11px; }
+
+@media (max-width: 600px) {
+  .threshold-pill { right: 12px; bottom: 12px; }
+  .threshold-pill-intention { max-width: 130px; }
+  .threshold-review-overlay { padding: 14px; }
+  .threshold-review-visual { height: 165px; }
+  .threshold-review-arch { width: 120px; height: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #threshold-content-root * { transition: none !important; }
+}
+</style>
+  <style>.web-app-body {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(90, 120, 85, .12), transparent 36%),
+    var(--bg);
+}
+.web-app-body .app-shell { width: min(1100px, calc(100% - 64px)); }
+.web-app-body .topbar { min-height: 80px; }
+.web-app-body .page-header { padding-bottom: 28px; }
+.web-app-note {
+  margin: 0 0 18px;
+  padding: 12px 15px;
+  border: 1px solid rgba(216, 195, 156, .22);
+  border-radius: 11px;
+  background: rgba(216, 195, 156, .06);
+  color: var(--warm);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.web-pause-card {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 27px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 239, 224, .16);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(210, 190, 145, .25), transparent 36%),
+    linear-gradient(180deg, #2b3d34 0%, #1b2a22 52%, #111a14 100%);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .25);
+}
+.web-pause-card .pause-main { padding-top: 0; }
+.web-pause-card .pause-scene { margin-top: 10px; }
+.web-pause-card .pause-question { margin-top: 20px; }
+.web-pause-card .pause-subtitle { margin-bottom: 18px; }
+.web-pause-card .pause-form { margin-top: 4px; }
+.web-pause-card .pause-footnote { color: #829282; }
+.web-site-picker { display: grid; gap: 7px; margin-bottom: 17px; text-align: left; }
+.web-site-picker label { color: #b5c0b1; font-size: 11px; font-weight: 600; }
+.web-site-picker select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid rgba(232, 239, 224, .2);
+  border-radius: 10px;
+  outline: none;
+  background: #17231b;
+  color: #f1f0e7;
+  font-size: 13px;
+}
+.web-site-picker select:focus { border-color: #b7d7b0; }
+.web-open-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 13px 0 0;
+  color: #a8b5a7;
+  font-size: 11px;
+  cursor: pointer;
+}
+.web-open-option input { accent-color: #b7d7b0; }
+.web-active-card { margin-bottom: 18px; }
+.web-active-card .active-visit-actions { max-width: 520px; }
+.web-journal-filter { margin-bottom: 18px; }
+.web-settings-section { margin-top: 25px; }
+.web-settings-section h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 22px; font-weight: 400; }
+.web-settings-section > p { margin: 0 0 17px; color: var(--muted); font-size: 11px; }
+.web-data-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.web-app-body .threshold-review-overlay { position: fixed; }
+.web-app-body .threshold-review-card { max-height: calc(100vh - 48px); overflow-y: auto; padding: 2px; }
+
+@media (max-width: 850px) {
+  .web-app-body .app-shell { width: min(100% - 36px, 680px); }
+}
+@media (max-width: 560px) {
+  .web-app-body .app-shell { width: calc(100% - 28px); }
+  .web-app-body .topbar { padding: 15px 0; }
+  .web-app-body .page-header { padding-top: 28px; }
+  .web-pause-card { padding: 19px; border-radius: 18px; }
+  .web-pause-card .pause-scene { height: 165px; width: 190px; }
+  .web-pause-card .pause-arch { width: 125px; height: 160px; }
+  .web-pause-card .pause-question { font-size: 28px; }
+  .web-pause-card .duration-options { grid-template-columns: repeat(2, 1fr); }
+  .web-active-card .active-visit-actions { flex-direction: column; }
+}
+</style>
+</head>
+<body class="web-app-body">
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#today" data-web-view="today" aria-label="Threshold today">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-word">threshold</span>
+        <span class="brand-tag">web app</span>
+      </a>
+      <nav class="main-nav" aria-label="Threshold sections">
+        <button class="nav-button active" type="button" data-web-view="today">Today</button>
+        <button class="nav-button" type="button" data-web-view="pause">Pause</button>
+        <button class="nav-button" type="button" data-web-view="sessions">Sessions</button>
+        <button class="nav-button" type="button" data-web-view="settings">Settings</button>
+      </nav>
+      <div class="topbar-right">
+        <span class="local-pill">On this Mac</span>
+        <button class="icon-button" type="button" data-web-action="export" title="Export your data" aria-label="Export your data">
+          <svg view="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v5h14v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" data-web-panel="today">
+        <div class="page-header">
+          <p class="eyebrow">Your intentional browsing</p>
+          <h1 class="display-title">Make room for what <em>mattered.</em></h1>
+          <p class="page-subtitle">A standalone space for intentions, minutes, and honest reflections. Your data stays in this browser.</p>
+        </div>
+        <div id="today-content"></div>
+      </section>
+
+      <section class="view" data-web-panel="pause">
+        <div class="page-header">
+          <p class="eyebrow">A pause, not a blocker</p>
+          <h1 class="display-title">Say what you <em>came for.</em></h1>
+          <p class="page-subtitle">Choose a site and a time boundary. The standalone app will keep a local session and ask how it went.</p>
+        </div>
+        <div id="pause-content"></div>
+      </section>
+
+      <section class="view" data-web-panel="sessions">
+        <div class="page-header">
+          <p class="eyebrow">Your journal</p>
+          <h1 class="display-title">See what you <em>came for.</em></h1>
+          <p class="page-subtitle">Every visit is a small reflection. There is no competition here—just an honest answer.</p>
+        </div>
+        <div id="sessions-content"></div>
+      </section>
+
+      <section class="view" data-web-panel="settings">
+        <div class="page-header">
+          <p class="eyebrow">Make it yours</p>
+          <h1 class="display-title">A little structure. <em>A lot of choice.</em></h1>
+          <p class="page-subtitle">Tune the pause to your day. Everything is saved locally on this Mac.</p>
+        </div>
+        <div id="settings-content"></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>/* Threshold's small, dependency-free shared library. */
+(function (root) {
+  'use strict';
+
+  const SITE_PRESETS = [
+    { hostname: 'instagram.com', label: 'Instagram', color: '#e1306c', initials: 'ig' },
+    { hostname: 'youtube.com', label: 'YouTube', color: '#ff3b30', initials: 'yt' },
+    { hostname: 'x.com', label: 'X', color: '#e7e7e7', initials: 'x' },
+    { hostname: 'reddit.com', label: 'Reddit', color: '#ff4500', initials: 'r/' }
+  ];
+
+  const DEFAULT_SETTINGS = {
+    enabled: true,
+    pauseSeconds: 10,
+    dailyLimitMinutes: 30,
+    theme: 'dark',
+    sites: SITE_PRESETS.map((site) => ({ ...site, enabled: true, limitMinutes: 0 }))
+  };
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function clamp(value, min, max) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return min;
+    return Math.min(max, Math.max(min, number));
+  }
+
+  function normalizeHostname(value) {
+    let input = String(value || '').trim().toLowerCase();
+    if (!input) return '';
+    input = input.replace(/^https?:\/\//, '').split('/')[0].split('?')[0];
+    input = input.replace(/^www\./, '').replace(/:\d+$/, '');
+    if (!input || /\s/.test(input)) return '';
+    try {
+      const url = new URL(`https://${input}`);
+      return (url.hostname || '').replace(/^www\./, '').toLowerCase();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function siteMatches(hostname, siteHostname) {
+    const host = normalizeHostname(hostname);
+    const site = normalizeHostname(siteHostname);
+    if (!host || !site) return false;
+    if (host === site || host.endsWith(`.${site}`)) return true;
+    // X used to be Twitter; treating the old domain as an alias is useful when
+    // someone adds one of them to their Threshold list.
+    if (site === 'x.com' && (host === 'twitter.com' || host.endsWith('.twitter.com'))) return true;
+    if (site === 'twitter.com' && (host === 'x.com' || host.endsWith('.x.com'))) return true;
+    return false;
+  }
+
+  function findSite(settings, value) {
+    let hostname = '';
+    try {
+      const url = new URL(value);
+      hostname = url.hostname;
+    } catch (_) {
+      hostname = normalizeHostname(value);
+    }
+    return (settings.sites || []).find((site) => site.enabled !== false && siteMatches(hostname, site.hostname)) || null;
+  }
+
+  function makeSite(value) {
+    const hostname = normalizeHostname(value);
+    if (!hostname) return null;
+    const preset = SITE_PRESETS.find((site) => siteMatches(hostname, site.hostname));
+    const label = preset ? preset.label : hostname.replace(/^www\./, '').split('.')[0];
+    const colors = ['#b7d7b0', '#d7b98e', '#a9c7d8', '#d2a6c5', '#c4c99a'];
+    const colorIndex = Array.from(hostname).reduce((sum, char) => sum + char.charCodeAt(0), 0) % colors.length;
+    return {
+      hostname,
+      label: preset ? preset.label : label.charAt(0).toUpperCase() + label.slice(1),
+      color: preset ? preset.color : colors[colorIndex],
+      initials: preset ? preset.initials : label.slice(0, 2).toLowerCase(),
+      enabled: true,
+      limitMinutes: 0
+    };
+  }
+
+  function sanitizeSettings(input) {
+    const source = input && typeof input === 'object' ? input : {};
+    const sites = Array.isArray(source.sites) ? source.sites : DEFAULT_SETTINGS.sites;
+    const seen = new Set();
+    const cleanSites = [];
+    sites.forEach((site) => {
+      if (!site) return;
+      const hostname = normalizeHostname(site.hostname || site);
+      if (!hostname || seen.has(hostname)) return;
+      seen.add(hostname);
+      const made = makeSite(hostname);
+      cleanSites.push({
+        ...made,
+        label: String(site.label || made.label).slice(0, 40),
+        color: /^#[0-9a-f]{6}$/i.test(site.color || '') ? site.color : made.color,
+        initials: String(site.initials || made.initials).slice(0, 4),
+        enabled: site.enabled !== false,
+        limitMinutes: Math.round(clamp(site.limitMinutes || 0, 0, 1440))
+      });
+    });
+    return {
+      enabled: source.enabled !== false,
+      pauseSeconds: Math.round(clamp(source.pauseSeconds ?? DEFAULT_SETTINGS.pauseSeconds, 5, 30)),
+      dailyLimitMinutes: Math.round(clamp(source.dailyLimitMinutes ?? DEFAULT_SETTINGS.dailyLimitMinutes, 1, 1440)),
+      theme: ['system', 'dark', 'light'].includes(source.theme) ? source.theme : 'dark',
+      sites: cleanSites
+    };
+  }
+
+  function getDayKey(value) {
+    const date = value instanceof Date ? value : new Date(value || Date.now());
+    if (Number.isNaN(date.getTime())) return getDayKey(new Date());
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function getTodayKey(now) {
+    return getDayKey(now || new Date());
+  }
+
+  function sessionTime(session) {
+    return session.endedAt || session.startedAt || Date.now();
+  }
+
+  function sessionMinutes(session) {
+    if (Number.isFinite(Number(session.durationMs))) return Number(session.durationMs) / 60000;
+    return Number(session.minutes || 0);
+  }
+
+  function calculateStats(state, settings, now) {
+    const current = now ? new Date(now) : new Date();
+    const sessions = Array.isArray(state.sessions) ? state.sessions : [];
+    const today = getDayKey(current);
+    const todaySessions = sessions.filter((session) => getDayKey(sessionTime(session)) === today);
+    const usedMinutes = todaySessions.reduce((sum, session) => sum + sessionMinutes(session), 0);
+    const dailyLimit = Number(settings.dailyLimitMinutes) || 30;
+    const recent = sessions.filter((session) => {
+      const time = new Date(sessionTime(session)).getTime();
+      return Number.isFinite(time) && current.getTime() - time <= 14 * 86400000 && current.getTime() >= time;
+    });
+    const reviewed = recent.filter((session) => ['completed', 'some', 'not'].includes(session.outcome));
+    const completed = reviewed.filter((session) => session.outcome === 'completed').length;
+    const intentionScore = reviewed.length ? Math.round((completed / reviewed.length) * 100) : 0;
+
+    const byDay = new Map();
+    sessions.forEach((session) => {
+      const key = getDayKey(sessionTime(session));
+      const item = byDay.get(key) || { minutes: 0, visits: 0 };
+      item.minutes += sessionMinutes(session);
+      item.visits += 1;
+      byDay.set(key, item);
+    });
+
+    let streak = 0;
+    const cursor = new Date(current);
+    const todayInfo = byDay.get(today);
+    if (!todayInfo || todayInfo.minutes > dailyLimit) cursor.setDate(cursor.getDate() - 1);
+    for (let i = 0; i < 365; i += 1) {
+      const info = byDay.get(getDayKey(cursor));
+      if (!info || info.minutes > dailyLimit) break;
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    const week = [];
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = new Date(current);
+      date.setDate(date.getDate() - offset);
+      const key = getDayKey(date);
+      week.push({
+        key,
+        label: date.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2),
+        minutes: Math.round((byDay.get(key)?.minutes || 0) * 10) / 10,
+        isToday: key === today
+      });
+    }
+
+    const siteMinutes = (hostname) => sessions
+      .filter((session) => getDayKey(sessionTime(session)) === today && siteMatches(session.hostname, hostname))
+      .reduce((sum, session) => sum + sessionMinutes(session), 0);
+
+    return {
+      today,
+      usedMinutes: Math.round(usedMinutes * 10) / 10,
+      remainingMinutes: Math.max(0, Math.round((dailyLimit - usedMinutes) * 10) / 10),
+      visitsToday: todaySessions.length,
+      intentionScore,
+      reviewedVisits: reviewed.length,
+      streak,
+      week,
+      siteMinutes,
+      dailyLimit
+    };
+  }
+
+  function remainingForSite(state, settings, site, now) {
+    const stats = calculateStats(state, settings, now);
+    let remaining = stats.remainingMinutes;
+    if (site && Number(site.limitMinutes) > 0) {
+      remaining = Math.min(remaining, Math.max(0, site.limitMinutes - stats.siteMinutes(site.hostname)));
+    }
+    return Math.round(remaining * 10) / 10;
+  }
+
+  function formatDuration(minutes) {
+    const value = Math.max(0, Number(minutes) || 0);
+    if (value < 1) return `${Math.round(value * 60)} sec`;
+    if (value < 60) return `${Math.round(value)} min`;
+    const hours = Math.floor(value / 60);
+    const mins = Math.round(value % 60);
+    return mins ? `${hours}h ${mins}m` : `${hours}h`;
+  }
+
+  function formatClock(milliseconds) {
+    const totalSeconds = Math.max(0, Math.ceil((Number(milliseconds) || 0) / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    if (hours) return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>'"]/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    })[character]);
+  }
+
+  function createId() {
+    if (root.crypto && typeof root.crypto.randomUUID === 'function') return root.crypto.randomUUID();
+    return `threshold-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+
+  function sanitizeSession(session) {
+    if (!session || typeof session !== 'object') return null;
+    const hostname = normalizeHostname(session.hostname);
+    if (!hostname) return null;
+    const outcome = ['completed', 'some', 'not', 'left_early', 'unanswered'].includes(session.outcome)
+      ? session.outcome : 'unanswered';
+    return {
+      id: String(session.id || createId()),
+      hostname,
+      siteLabel: String(session.siteLabel || makeSite(hostname)?.label || hostname).slice(0, 40),
+      color: /^#[0-9a-f]{6}$/i.test(session.color || '') ? session.color : makeSite(hostname)?.color || '#b7d7b0',
+      initials: String(session.initials || makeSite(hostname)?.initials || 'th').slice(0, 4),
+      intention: String(session.intention || '').slice(0, 160),
+      durationMs: Math.max(0, Number(session.durationMs) || 0),
+      startedAt: Number(session.startedAt) || Date.now(),
+      endedAt: Number(session.endedAt) || Number(session.startedAt) || Date.now(),
+      outcome,
+      source: session.source === 'demo' ? 'demo' : 'extension'
+    };
+  }
+
+  function sanitizeState(input) {
+    const source = input && typeof input === 'object' ? input : {};
+    const sessions = Array.isArray(source.sessions)
+      ? source.sessions.map(sanitizeSession).filter(Boolean).slice(0, 1000)
+      : [];
+    const active = {};
+    if (source.active && typeof source.active === 'object') {
+      Object.entries(source.active).forEach(([tabId, session]) => {
+        if (!session || !normalizeHostname(session.hostname)) return;
+        active[tabId] = {
+          ...session,
+          id: String(session.id || createId()),
+          hostname: normalizeHostname(session.hostname),
+          intention: String(session.intention || '').slice(0, 160),
+          durationMs: Math.max(1000, Number(session.durationMs) || 60000),
+          elapsedMs: Math.max(0, Number(session.elapsedMs) || 0),
+          lastActiveAt: Number(session.lastActiveAt) || null,
+          reviewPending: Boolean(session.reviewPending),
+          reviewSent: Boolean(session.reviewSent),
+          startedAt: Number(session.startedAt) || Date.now()
+        };
+      });
+    }
+    return {
+      settings: sanitizeSettings(source.settings),
+      sessions,
+      active,
+      events: Array.isArray(source.events) ? source.events.slice(-500) : []
+    };
+  }
+
+  function defaultState() {
+    return sanitizeState({ settings: DEFAULT_SETTINGS, sessions: [], active: {}, events: [] });
+  }
+
+  root.ThresholdShared = {
+    SITE_PRESETS,
+    DEFAULT_SETTINGS,
+    clone,
+    clamp,
+    normalizeHostname,
+    siteMatches,
+    findSite,
+    makeSite,
+    sanitizeSettings,
+    sanitizeState,
+    defaultState,
+    sanitizeSession,
+    getDayKey,
+    getTodayKey,
+    calculateStats,
+    remainingForSite,
+    formatDuration,
+    formatClock,
+    escapeHTML,
+    createId
+  };
+})(typeof self !== 'undefined' ? self : globalThis);
+</script>
+  <script>/* Standalone Threshold web app. No server, account, or external requests. */
+(function () {
+  'use strict';
+  const S = window.ThresholdShared;
+  const STORAGE_KEY = 'threshold-web-state-v1';
+  const views = ['today', 'pause', 'sessions', 'settings'];
+  const outcomeLabels = {
+    completed: 'Completed', some: 'Some of it', not: 'Not this time',
+    left_early: 'Left early', unanswered: 'No check-in'
+  };
+
+  let state = S.defaultState();
+  let currentView = 'today';
+  let sessionFilter = 'all';
+  let toastTimer = null;
+  let activeTicker = null;
+  let storageWarning = false;
+  const pause = {
+    seconds: 10, done: false, timer: null, selectedMinutes: 10,
+    siteHostname: null, intention: ''
+  };
+
+  function byId(id) { return document.getElementById(id); }
+  function escape(value) { return S.escapeHTML(value); }
+  function activeSession() { return Object.values(state.active || {})[0] || null; }
+  function minutes(session) { return (Number(session.durationMs) || 0) / 60000; }
+  function sortedSessions() {
+    return [...state.sessions].sort((a, b) => (b.endedAt || b.startedAt) - (a.endedAt || a.startedAt));
+  }
+  function formatDate(timestamp) {
+    return new Date(timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+  function siteIcon(site, className = 'site-icon') {
+    return `<span class="${className}" style="color:${escape(site.color || '#1c2b20')}">${escape(site.initials || 'th')}</span>`;
+  }
+
+  function toast(message) {
+    const element = byId('toast');
+    if (!element) return;
+    element.textContent = message;
+    element.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => element.classList.remove('visible'), 3000);
+  }
+
+  function makeDemoState() {
+    const now = Date.now();
+    const intentions = [
+      'Reply to Sam about Saturday', 'One tutorial', 'Look up the train times',
+      'Post something', 'Read one article', 'Check a message', 'Find a recipe'
+    ];
+    const outcomes = ['completed', 'some', 'completed', 'not', 'completed', 'some', 'completed'];
+    const sessions = [];
+    for (let offset = 0; offset < 7; offset += 1) {
+      const site = S.SITE_PRESETS[offset % S.SITE_PRESETS.length];
+      const endedAt = now - offset * 86400000 - 3600000;
+      const duration = (offset === 0 ? 8 : 10 + (offset % 4) * 3) * 60000;
+      sessions.push(S.sanitizeSession({
+        id: `web-demo-${offset}`, hostname: site.hostname, siteLabel: site.label,
+        color: site.color, initials: site.initials, intention: intentions[offset],
+        durationMs: duration, startedAt: endedAt - duration, endedAt,
+        outcome: outcomes[offset], source: 'demo'
+      }));
+    }
+    const youtube = S.SITE_PRESETS[1];
+    const endedAt = now - 7200000;
+    sessions.push(S.sanitizeSession({
+      id: 'web-demo-youtube', hostname: youtube.hostname, siteLabel: youtube.label,
+      color: youtube.color, initials: youtube.initials, intention: 'One tutorial',
+      durationMs: 12 * 60000, startedAt: endedAt - 12 * 60000, endedAt,
+      outcome: 'some', source: 'demo'
+    }));
+    return S.sanitizeState({ settings: S.DEFAULT_SETTINGS, sessions, active: {}, events: [] });
+  }
+
+  function loadState() {
+    let saved = null;
+    try { saved = window.localStorage.getItem(STORAGE_KEY); } catch (_) { /* Use memory below. */ }
+    if (saved) {
+      try { state = S.sanitizeState(JSON.parse(saved)); } catch (_) { state = S.defaultState(); }
+    } else if (new URLSearchParams(window.location.search).has('demo')) {
+      state = makeDemoState();
+    } else {
+      state = S.defaultState();
+    }
+  }
+
+  function saveState() {
+    state = S.sanitizeState(state);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      if (!storageWarning) {
+        storageWarning = true;
+        toast('Browser storage is unavailable. Changes will last for this tab only.');
+      }
+    }
+  }
+
+  function applyTheme() {
+    const preference = state.settings.theme || 'dark';
+    const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.body.dataset.theme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+  }
+
+  function remainingFor(session) {
+    if (!session) return 0;
+    let elapsed = Number(session.elapsedMs) || 0;
+    if (session.lastActiveAt && !session.reviewPending) {
+      elapsed += Math.max(0, Date.now() - Number(session.lastActiveAt));
+    }
+    return Math.max(0, (Number(session.durationMs) || 0) - elapsed);
+  }
+
+  function accumulate(session) {
+    if (!session || session.reviewPending) return;
+    const now = Date.now();
+    if (session.lastActiveAt) {
+      const available = Math.max(0, session.durationMs - session.elapsedMs);
+      session.elapsedMs = Math.min(
+        session.durationMs,
+        session.elapsedMs + Math.max(0, now - session.lastActiveAt)
+      );
+      session.lastActiveAt = now;
+    }
+    if (session.elapsedMs >= session.durationMs) {
+      session.elapsedMs = session.durationMs;
+      session.lastActiveAt = null;
+      session.reviewPending = true;
+    }
+  }
+
+  function updateActiveTimer() {
+    const session = activeSession();
+    if (!session) return;
+    document.querySelectorAll('[data-active-timer]').forEach((element) => {
+      element.textContent = session.reviewPending ? '00:00' : S.formatClock(remainingFor(session));
+    });
+  }
+
+  function tickActive() {
+    const session = activeSession();
+    if (!session) return;
+    const wasPending = session.reviewPending;
+    accumulate(session);
+    if (!wasPending && session.reviewPending) {
+      saveState();
+      render();
+    } else {
+      updateActiveTimer();
+    }
+  }
+
+  function ensureActiveTicker() {
+    clearInterval(activeTicker);
+    activeTicker = null;
+    const session = activeSession();
+    if (!session || session.reviewPending) return;
+    activeTicker = setInterval(tickActive, 1000);
+  }
+
+  function sessionRow(session) {
+    const outcome = outcomeLabels[session.outcome] || 'No check-in';
+    return `
+      <div class="session-row">
+        ${siteIcon(session)}
+        <div class="session-copy">
+          <div class="session-site">${escape(session.siteLabel || session.hostname)} · ${formatDate(session.endedAt || session.startedAt)}</div>
+          <div class="session-intention">“${escape(session.intention || 'A deliberate visit')}”</div>
+        </div>
+        <div class="session-meta"><span class="outcome-badge ${escape(session.outcome)}">${escape(outcome)}</span><span>${escape(S.formatDuration(minutes(session)))}</span></div>
+      </div>`;
+  }
+
+  function activeMarkup(session) {
+    if (!session) return '';
+    const review = session.reviewPending;
+    return `
+      <article class="card active-visit-card web-active-card">
+        <div class="active-visit-top">
+          ${siteIcon(session)}
+          <div class="active-visit-title"><strong>${escape(session.siteLabel || session.hostname)}</strong><span>${review ? 'Time’s up · ready for a check-in' : session.lastActiveAt ? 'Local session in progress' : 'Local session paused'}</span></div>
+          <span class="outcome-badge ${review ? 'not' : 'completed'}">${review ? 'Check in' : 'Active'}</span>
+        </div>
+        <div class="active-visit-timer" data-active-timer>${review ? '00:00' : escape(S.formatClock(remainingFor(session)))}</div>
+        <div class="active-visit-intention">“${escape(session.intention || 'A deliberate visit')}”</div>
+        <div class="active-visit-actions">
+          <button class="primary-button button-small" type="button" data-web-action="${review ? 'review' : 'view-session'}">${review ? 'How did it go?' : 'View session'}</button>
+          <button class="secondary-button button-small" type="button" data-web-action="end-session">End visit</button>
+        </div>
+      </article>`;
+  }
+
+  function renderToday() {
+    const stats = S.calculateStats(state, state.settings);
+    const active = activeSession();
+    const recent = sortedSessions().slice(0, 4);
+    const percent = Math.min(100, stats.usedMinutes / stats.dailyLimit * 100);
+    const maxWeek = Math.max(stats.dailyLimit, ...stats.week.map((day) => day.minutes), 1);
+    const bars = stats.week.map((day) => `
+      <div class="bar-column ${day.isToday ? 'is-today' : ''}" title="${escape(day.key)}: ${escape(S.formatDuration(day.minutes))}">
+        <span class="bar-value">${day.minutes ? Math.round(day.minutes) : ''}</span>
+        <div class="bar" style="height:${Math.max(4, day.minutes / maxWeek * 112)}px"></div>
+        <span class="bar-label">${escape(day.label)}</span>
+      </div>`).join('');
+    const recentMarkup = recent.length
+      ? `<div class="session-list">${recent.map(sessionRow).join('')}</div>`
+      : `<div class="empty-state"><div class="empty-arch"></div><h3>Your journal is ready.</h3><p>Start a pause and say what you came for. Your reflection will appear here.</p></div>`;
+
+    byId('today-content').innerHTML = `
+      <div class="web-app-note">Standalone mode · sessions are tracked locally in this browser. For automatic pausing when a website opens, use the Chrome extension.</div>
+      ${activeMarkup(active)}
+      <div class="overview-grid" style="grid-template-columns:minmax(0,1fr)">
+        <article class="card day-card">
+          <div class="arch-scene" aria-hidden="true"><div class="arch-shape"></div><span class="site-badge">th</span></div>
+          <div class="day-card-copy">
+            <div class="card-label">Today · ${escape(stats.dailyLimit)} min threshold</div>
+            <div class="big-number">${Math.round(stats.remainingMinutes)}<small>min left</small></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
+            <div class="progress-caption"><span>${Math.round(stats.usedMinutes)} of ${stats.dailyLimit} minutes used</span><span>${stats.visitsToday} ${stats.visitsToday === 1 ? 'visit' : 'visits'}</span></div>
+            <div class="day-card-actions"><button class="primary-button button-small" type="button" data-web-action="start-pause">Try a pause</button><button class="text-button" type="button" data-web-view="settings">Tune your sites →</button></div>
+          </div>
+        </article>
+      </div>
+      <div class="stats-grid">
+        <article class="card stat-card"><div class="stat-icon">↗</div><div class="stat-value">${stats.streak}<small> days</small></div><div class="stat-label">Your under-limit streak</div></article>
+        <article class="card stat-card"><div class="stat-icon">✓</div><div class="stat-value">${stats.intentionScore}<small>%</small></div><div class="stat-label">Intention score · last 14 days</div></article>
+        <article class="card stat-card"><div class="stat-icon">◌</div><div class="stat-value">${stats.visitsToday}<small> visits</small></div><div class="stat-label">A little more deliberate today</div></article>
+      </div>
+      <div class="lower-grid">
+        <article class="card chart-card"><div class="card-title-row"><h3>Your week</h3><span>Minutes across tracked sites</span></div><div class="bar-chart">${bars}</div></article>
+        <article class="card recent-card"><div class="card-title-row"><h3>Recent reflections</h3><button class="text-button" type="button" data-web-view="sessions">View all</button></div>${recentMarkup}</article>
+      </div>`;
+  }
+
+  function stopPauseCountdown() {
+    if (pause.timer) clearInterval(pause.timer);
+    pause.timer = null;
+  }
+
+  function resetPause() {
+    stopPauseCountdown();
+    pause.seconds = state.settings.pauseSeconds;
+    pause.done = false;
+    pause.selectedMinutes = 10;
+    pause.siteHostname = null;
+    pause.intention = '';
+  }
+
+  function updatePauseCount() {
+    const count = byId('web-pause-count');
+    const label = byId('web-pause-count-label');
+    if (count) count.textContent = pause.done ? '✓' : pause.seconds;
+    if (label) label.textContent = pause.done ? 'ready when you are' : 'seconds to decide';
+  }
+
+  function updatePauseContinue() {
+    const button = byId('web-continue');
+    if (!button) return;
+    const ready = pause.done && Boolean(pause.intention.trim());
+    button.disabled = !ready;
+    button.textContent = ready ? `Start ${pause.selectedMinutes}-minute session` : 'Take a breath to continue';
+  }
+
+  function startPauseCountdown() {
+    if (pause.done || pause.timer) return;
+    pause.timer = setInterval(() => {
+      pause.seconds -= 1;
+      if (pause.seconds <= 0) {
+        pause.done = true;
+        stopPauseCountdown();
+      }
+      updatePauseCount();
+      updatePauseContinue();
+    }, 1000);
+  }
+
+  function renderPause() {
+    const content = byId('pause-content');
+    const active = activeSession();
+    if (active) {
+      content.innerHTML = `${activeMarkup(active)}<div class="web-app-note">This is a local session. When the timer ends, answer the check-in to save your reflection.</div>`;
+      return;
+    }
+    if (!state.settings.enabled) {
+      content.innerHTML = `<div class="card empty-state"><div class="empty-arch"></div><h3>Threshold is off.</h3><p>Turn it back on in Settings when you are ready to pause.</p><button class="primary-button button-small" type="button" data-web-view="settings">Open settings</button></div>`;
+      return;
+    }
+    const enabled = state.settings.sites.filter((site) => site.enabled !== false);
+    if (!enabled.length) {
+      content.innerHTML = `<div class="card empty-state"><div class="empty-arch"></div><h3>Choose a site first.</h3><p>Add at least one site to start a local pause session.</p><button class="primary-button button-small" type="button" data-web-view="settings">Choose sites</button></div>`;
+      return;
+    }
+    if (!enabled.some((site) => site.hostname === pause.siteHostname)) pause.siteHostname = enabled[0].hostname;
+    const site = enabled.find((item) => item.hostname === pause.siteHostname);
+    const remaining = S.remainingForSite(state, state.settings, site);
+    const maximum = remaining > 0 ? Math.max(1, Math.floor(remaining)) : 5;
+    let choices = [5, 10, 15, 30].filter((value) => value <= maximum);
+    if (!choices.length) choices = [maximum];
+    if (remaining <= 0) choices = [5];
+    if (!choices.includes(pause.selectedMinutes)) pause.selectedMinutes = choices.includes(10) ? 10 : choices[0];
+    const siteOptions = enabled.map((item) => `<option value="${escape(item.hostname)}" ${item.hostname === site.hostname ? 'selected' : ''}>${escape(item.label)} · ${escape(item.hostname)}</option>`).join('');
+    const durations = choices.map((value) => `<button class="duration-option ${value === pause.selectedMinutes ? 'selected' : ''}" type="button" data-web-minutes="${value}">${value} min${remaining <= 0 ? ' pass' : ''}</button>`).join('');
+    const reasons = ['Reply to someone', 'Look one thing up', 'Post something', 'Something else'].map((reason) => `<button class="reason-chip ${pause.intention === reason ? 'selected' : ''}" type="button" data-web-reason="${escape(reason)}">${escape(reason)}</button>`).join('');
+
+    content.innerHTML = `
+      <div class="card web-pause-card">
+        <div class="pause-main">
+          <div class="web-site-picker"><label for="web-pause-site">Site</label><select id="web-pause-site">${siteOptions}</select></div>
+          <div class="pause-scene" aria-hidden="true"><div class="pause-arch"></div><span class="site-badge" id="web-pause-scene-icon">${escape(site.initials)}</span></div>
+          <div class="pause-count" id="web-pause-count" aria-live="polite">${pause.done ? '✓' : pause.seconds}</div>
+          <div class="pause-count-label" id="web-pause-count-label">${pause.done ? 'ready when you are' : 'seconds to decide'}</div>
+          <h2 class="pause-question">Say what you<br>came for.</h2>
+          <p class="pause-subtitle">One small moment before the scroll. You can stop here, or choose what happens next.</p>
+          <form class="pause-form" id="web-pause-form" novalidate>
+            <div class="field"><label for="web-intention">Your intention</label><input id="web-intention" type="text" maxlength="160" placeholder="Reply to Sam about Saturday" autocomplete="off" value="${escape(pause.intention)}"></div>
+            <div class="reason-chips">${reasons}</div>
+            <div class="duration-label"><span>How long?</span><span>${remaining > 0 ? escape(S.formatDuration(remaining)) + ' left today' : 'Shared limit reached · short pass'}</span></div>
+            <div class="duration-options">${durations}</div>
+            <label class="web-open-option"><input id="web-open-site" type="checkbox" checked> Open the site in a new tab after starting</label>
+            <div class="pause-error" id="web-pause-error" role="alert"></div>
+            <div class="pause-actions"><button class="primary-button" id="web-continue" type="submit" disabled>Take a breath to continue</button><button class="secondary-button" type="button" data-web-action="cancel-pause">Not now · Leave it closed</button></div>
+          </form>
+          <p class="pause-footnote">Standalone mode starts a local session. Your intention stays on this Mac.</p>
+        </div>
+      </div>`;
+    updatePauseCount();
+    updatePauseContinue();
+    startPauseCountdown();
+  }
+
+  function renderSessions() {
+    const all = sortedSessions();
+    const filtered = sessionFilter === 'all' ? all : all.filter((session) => session.outcome === sessionFilter);
+    const filters = [['all', 'All visits'], ['completed', 'Completed'], ['some', 'Some of it'], ['not', 'Not this time']];
+    const entries = filtered.length ? `<div class="journal-list">${filtered.map((session) => `
+      <article class="card journal-entry">${siteIcon(session)}<div class="journal-copy"><div class="journal-topline"><span>${escape(session.siteLabel || session.hostname)} · ${formatDate(session.endedAt || session.startedAt)}</span><span>${escape(S.formatDuration(minutes(session)))}</span></div><div class="journal-intention">“${escape(session.intention || 'A deliberate visit')}”</div><div class="journal-bottom"><span class="outcome-badge ${escape(session.outcome)}">${escape(outcomeLabels[session.outcome] || 'No check-in')}</span><span>${new Date(session.endedAt || session.startedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span></div></div></article>`).join('')}</div>` : `<div class="card empty-state"><div class="empty-arch"></div><h3>${all.length ? 'No reflections in this filter.' : 'Your journal is ready.'}</h3><p>${all.length ? 'Try another filter to see your visits.' : 'Your intentions and check-ins will collect here.'}</p></div>`;
+    byId('sessions-content').innerHTML = `
+      <div class="filter-row web-journal-filter">${filters.map(([value, label]) => `<button class="filter-button ${sessionFilter === value ? 'active' : ''}" type="button" data-web-filter="${value}">${label}</button>`).join('')}</div>
+      ${entries}
+      ${all.length ? `<div class="settings-actions"><button class="danger-button button-small" type="button" data-web-action="clear-history">Clear session history</button></div>` : ''}`;
+  }
+
+  function renderSettings() {
+    const sites = state.settings.sites || [];
+    const rows = sites.length ? sites.map((site) => `
+      <div class="site-row">${siteIcon(site)}<div class="site-row-copy"><div class="site-row-name">${escape(site.label)}</div><div class="site-row-host">${escape(site.hostname)}</div></div><label class="site-limit">Limit <input type="number" min="0" max="1440" value="${site.limitMinutes || ''}" placeholder="Shared" data-web-site-limit="${escape(site.hostname)}" aria-label="${escape(site.label)} daily limit"> min</label><label class="switch"><input type="checkbox" data-web-site-toggle="${escape(site.hostname)}" ${site.enabled !== false ? 'checked' : ''} aria-label="Pause ${escape(site.label)}"><span class="switch-slider"></span></label><button class="remove-site" type="button" data-web-action="remove-site" data-hostname="${escape(site.hostname)}" aria-label="Remove ${escape(site.label)}">×</button></div>`).join('') : `<div class="empty-state"><h3>No sites yet.</h3><p>Add a site below to start tracking intentions.</p></div>`;
+    byId('settings-content').innerHTML = `
+      <div class="web-app-note">This web app uses its own local data, separate from the Chrome extension. It does not automatically block websites.</div>
+      <div class="settings-layout">
+        <article class="card settings-card">
+          <h2>Pause &amp; limits</h2><p>These settings apply to your standalone sessions.</p>
+          <div class="toggle-row"><div class="toggle-copy"><strong>Enable Threshold</strong><span>Allow local pause sessions</span></div><label class="switch"><input type="checkbox" data-web-setting="enabled" ${state.settings.enabled ? 'checked' : ''} aria-label="Enable Threshold"><span class="switch-slider"></span></label></div>
+          <div class="form-grid" style="margin-top:22px">
+            <div class="field"><label for="web-setting-pause">Pause length</label><input id="web-setting-pause" type="number" min="5" max="30" value="${state.settings.pauseSeconds}" data-web-setting="pauseSeconds"><span class="field-hint">Seconds · 5 to 30</span></div>
+            <div class="field"><label for="web-setting-limit">Shared daily limit</label><input id="web-setting-limit" type="number" min="1" max="1440" value="${state.settings.dailyLimitMinutes}" data-web-setting="dailyLimitMinutes"><span class="field-hint">Minutes · resets at local midnight</span></div>
+            <div class="field full"><label for="web-setting-theme">Appearance</label><select id="web-setting-theme" data-web-setting="theme"><option value="dark" ${state.settings.theme === 'dark' ? 'selected' : ''}>Dark</option><option value="light" ${state.settings.theme === 'light' ? 'selected' : ''}>Light</option><option value="system" ${state.settings.theme === 'system' ? 'selected' : ''}>Match my browser</option></select></div>
+          </div>
+        </article>
+        <aside><article class="card settings-card"><h2>Your data</h2><p>No account. No analytics. No network requests.</p><div class="settings-note"><strong>Private by design.</strong><br>Intentions, settings, active sessions, and your journal are stored in this browser’s local storage.</div><div class="web-data-actions"><button class="secondary-button button-small" type="button" data-web-action="export">Export a copy</button><button class="secondary-button button-small" type="button" data-web-action="demo">Load sample data</button><button class="danger-button button-small" type="button" data-web-action="reset">Reset app</button></div></article></aside>
+      </div>
+      <article class="card settings-card web-settings-section"><h3>Sites that pause</h3><p>Turn a site off without losing its history. A limit of 0 uses the shared daily limit.</p><div class="site-list">${rows}</div><form class="add-site-form" id="web-add-site-form"><input class="input" name="hostname" type="text" placeholder="Add a site, e.g. tiktok.com" autocomplete="off" aria-label="Site address"><button class="primary-button" type="submit">Add site</button></form></article>`;
+  }
+
+  function removeReview() {
+    const root = byId('threshold-content-root');
+    if (root) root.remove();
+  }
+
+  function renderReview() {
+    const session = activeSession();
+    if (!session || !session.reviewPending) { removeReview(); return; }
+    let root = byId('threshold-content-root');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'threshold-content-root';
+      document.body.appendChild(root);
+    }
+    root.innerHTML = `
+      <div class="threshold-review-overlay" role="dialog" aria-modal="true" aria-labelledby="threshold-review-title">
+        <div class="threshold-review-card">
+          <div class="threshold-review-visual" aria-hidden="true"><div class="threshold-review-arch"></div><div class="threshold-review-site-icon" style="color:${escape(session.color || '#1a241d')}">${escape(session.initials || 'th')}</div></div>
+          <p class="threshold-review-eyebrow">${escape(session.siteLabel || session.hostname)} · time’s up</p>
+          <h2 class="threshold-review-title" id="threshold-review-title">How did it go?</h2>
+          <p class="threshold-review-intention">“${escape(session.intention || 'What did you come for?')}”</p>
+          <div class="threshold-review-actions"><button type="button" data-web-outcome="completed">Completed</button><button type="button" data-web-outcome="some">Some of it</button><button type="button" data-web-outcome="not">Not this time</button></div>
+          <p class="threshold-review-note">An honest answer, not a score to beat. Saved only on this Mac.</p>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    applyTheme();
+    document.querySelectorAll('[data-web-view]').forEach((button) => {
+      if (button.classList.contains('nav-button')) button.classList.toggle('active', button.dataset.webView === currentView);
+    });
+    document.querySelectorAll('[data-web-panel]').forEach((panel) => panel.classList.toggle('active', panel.dataset.webPanel === currentView));
+    if (currentView === 'today') renderToday();
+    if (currentView === 'pause') renderPause();
+    if (currentView === 'sessions') renderSessions();
+    if (currentView === 'settings') renderSettings();
+    ensureActiveTicker();
+    renderReview();
+  }
+
+  function setView(view) {
+    if (!views.includes(view)) view = 'today';
+    if (view === currentView) { render(); return; }
+    if (view === 'pause') resetPause();
+    if (currentView === 'pause') stopPauseCountdown();
+    currentView = view;
+    render();
+  }
+
+  function finishActive(outcome) {
+    const session = activeSession();
+    if (!session) return;
+    accumulate(session);
+    const finished = S.sanitizeSession({
+      ...session, endedAt: Date.now(),
+      durationMs: Math.min(session.elapsedMs, session.durationMs), outcome
+    });
+    state.sessions.unshift(finished);
+    state.sessions = state.sessions.slice(0, 1000);
+    state.active = {};
+    saveState();
+    removeReview();
+    render();
+    toast('Reflection saved on this Mac.');
+  }
+
+  function startPauseSession() {
+    const input = byId('web-intention');
+    if (input) pause.intention = input.value;
+    const error = byId('web-pause-error');
+    if (!pause.done) {
+      if (error) error.textContent = 'Take a breath—the pause is still counting down.';
+      return;
+    }
+    if (!pause.intention.trim()) {
+      if (error) error.textContent = 'Say what you came for, even if it is only a few words.';
+      if (input) input.focus();
+      return;
+    }
+    const site = state.settings.sites.find((item) => item.enabled !== false && item.hostname === pause.siteHostname);
+    if (!site) {
+      if (error) error.textContent = 'Choose a site first.';
+      return;
+    }
+    const remaining = S.remainingForSite(state, state.settings, site);
+    const durationMinutes = remaining > 0 ? S.clamp(pause.selectedMinutes, 1, Math.max(1, Math.ceil(remaining))) : 5;
+    const now = Date.now();
+    const session = {
+      id: S.createId(), tabId: 'web', hostname: site.hostname, siteLabel: site.label,
+      color: site.color, initials: site.initials, intention: pause.intention.trim(),
+      durationMs: durationMinutes * 60000, elapsedMs: 0, lastActiveAt: now,
+      reviewPending: false, reviewSent: false, startedAt: now,
+      targetUrl: `https://${site.hostname}/`
+    };
+    state.active = { web: session };
+    saveState();
+    const openSite = byId('web-open-site');
+    if (openSite && openSite.checked) window.open(session.targetUrl, '_blank', 'noopener');
+    pause.intention = '';
+    setView('today');
+    toast(`Local session started for ${durationMinutes} minutes.`);
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `threshold-backup-${S.getTodayKey()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('A local copy has been downloaded.');
+  }
+
+  document.addEventListener('click', (event) => {
+    const viewButton = event.target.closest('[data-web-view]');
+    if (viewButton) { event.preventDefault(); setView(viewButton.dataset.webView); return; }
+    const filter = event.target.closest('[data-web-filter]');
+    if (filter) { sessionFilter = filter.dataset.webFilter; renderSessions(); return; }
+    const reason = event.target.closest('[data-web-reason]');
+    if (reason) {
+      pause.intention = reason.dataset.webReason;
+      const input = byId('web-intention');
+      if (input) input.value = pause.intention;
+      document.querySelectorAll('[data-web-reason]').forEach((chip) => chip.classList.toggle('selected', chip === reason));
+      updatePauseContinue();
+      return;
+    }
+    const duration = event.target.closest('[data-web-minutes]');
+    if (duration) {
+      pause.selectedMinutes = Number(duration.dataset.webMinutes);
+      document.querySelectorAll('[data-web-minutes]').forEach((button) => button.classList.toggle('selected', button === duration));
+      updatePauseContinue();
+      return;
+    }
+    const outcome = event.target.closest('[data-web-outcome]');
+    if (outcome) { finishActive(outcome.dataset.webOutcome); return; }
+    const button = event.target.closest('[data-web-action]');
+    if (!button) return;
+    const action = button.dataset.webAction;
+    if (action === 'start-pause') setView('pause');
+    if (action === 'view-session') setView('pause');
+    if (action === 'review') { if (activeSession()?.reviewPending) renderReview(); else setView('pause'); }
+    if (action === 'end-session') finishActive('left_early');
+    if (action === 'cancel-pause') { setView('today'); toast('No session started.'); }
+    if (action === 'remove-site') {
+      const hostname = button.dataset.hostname;
+      state.settings.sites = state.settings.sites.filter((site) => site.hostname !== hostname);
+      state.settings = S.sanitizeSettings(state.settings);
+      saveState(); render(); toast(`${hostname} removed.`);
+    }
+    if (action === 'clear-history') {
+      if (!window.confirm('Clear all saved session reflections? Your settings will stay.')) return;
+      state.sessions = []; saveState(); render(); toast('Session history cleared.');
+    }
+    if (action === 'reset') {
+      if (!window.confirm('Reset Threshold settings, active sessions, and history?')) return;
+      state = S.defaultState(); saveState(); render(); toast('Threshold has been reset.');
+    }
+    if (action === 'demo') { state = makeDemoState(); saveState(); render(); toast('Sample data loaded.'); }
+    if (action === 'export') exportData();
+  });
+
+  document.addEventListener('input', (event) => {
+    if (event.target.id === 'web-intention') {
+      pause.intention = event.target.value;
+      updatePauseContinue();
+    }
+  });
+
+  document.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.id === 'web-pause-site') {
+      pause.siteHostname = target.value;
+      pause.selectedMinutes = 10;
+      renderPause();
+      return;
+    }
+    const setting = target.dataset.webSetting;
+    if (setting) {
+      let value = target.type === 'checkbox' ? target.checked : target.value;
+      if (['pauseSeconds', 'dailyLimitMinutes'].includes(setting)) value = Number(value);
+      state.settings = S.sanitizeSettings({ ...state.settings, [setting]: value });
+      if (setting === 'pauseSeconds') resetPause();
+      saveState(); render(); toast('Setting saved on this Mac.');
+      return;
+    }
+    const siteToggle = target.dataset.webSiteToggle;
+    if (siteToggle) {
+      const site = state.settings.sites.find((item) => item.hostname === siteToggle);
+      if (site) {
+        site.enabled = target.checked;
+        state.settings = S.sanitizeSettings(state.settings);
+        saveState(); render(); toast(`${site.label} ${site.enabled ? 'enabled' : 'turned off'}.`);
+      }
+      return;
+    }
+    const siteLimit = target.dataset.webSiteLimit;
+    if (siteLimit) {
+      const site = state.settings.sites.find((item) => item.hostname === siteLimit);
+      if (site) {
+        site.limitMinutes = Math.round(S.clamp(Number(target.value) || 0, 0, 1440));
+        state.settings = S.sanitizeSettings(state.settings);
+        saveState(); render(); toast(site.limitMinutes ? `${site.label} limit saved.` : `${site.label} uses the shared limit.`);
+      }
+    }
+  });
+
+  document.addEventListener('submit', (event) => {
+    if (event.target.id === 'web-pause-form') {
+      event.preventDefault();
+      startPauseSession();
+      return;
+    }
+    if (event.target.id === 'web-add-site-form') {
+      event.preventDefault();
+      const input = event.target.elements.hostname;
+      const hostname = S.normalizeHostname(input.value);
+      if (!hostname || !hostname.includes('.')) { toast('Enter a valid site address, like tiktok.com.'); input.focus(); return; }
+      if (state.settings.sites.some((site) => site.hostname === hostname)) { toast('That site is already in your list.'); return; }
+      const site = S.makeSite(hostname);
+      if (!site) return;
+      state.settings.sites.push(site);
+      state.settings = S.sanitizeSettings(state.settings);
+      saveState(); render(); toast(`${site.label} added.`);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    const session = activeSession();
+    if (!session || session.reviewPending) return;
+    if (document.hidden) {
+      accumulate(session);
+      session.lastActiveAt = null;
+      saveState();
+      render();
+    } else {
+      session.lastActiveAt = Date.now();
+      saveState();
+      render();
+    }
+  });
+
+  function init() {
+    loadState();
+    const requested = window.location.hash.replace('#', '');
+    currentView = views.includes(requested) ? requested : 'today';
+    if (currentView === 'pause') resetPause();
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

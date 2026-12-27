@@ -33,8 +33,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["shared.js", "content.js"],
-      "css": ["content.css"],
+      "js": ["shared.js", "content-styles.js", "content.js"],
       "run_at": "document_idle"
     }
   ],

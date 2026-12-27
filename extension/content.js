@@ -9,12 +9,43 @@
   let receivedAt = Date.now();
   let ticker = null;
   let root = null;
+  let host = null;
 
   function ensureRoot() {
     if (root && root.isConnected) return root;
+    // Keep the UI out of the host page's CSS and DOM. A shadow root also
+    // prevents a site's global div/button rules from collapsing the panel.
+    host = document.createElement('div');
+    host.id = 'threshold-content-host';
+    host.style.cssText = [
+      'all: initial !important',
+      'display: block !important',
+      'position: fixed !important',
+      'inset: 0 !important',
+      'width: 100vw !important',
+      'height: 100vh !important',
+      'max-width: none !important',
+      'max-height: none !important',
+      'overflow: visible !important',
+      'z-index: 2147483647 !important',
+      'pointer-events: none !important',
+      'margin: 0 !important',
+      'padding: 0 !important',
+      'border: 0 !important',
+      'background: transparent !important',
+      'transform: none !important',
+      'filter: none !important',
+      'opacity: 1 !important',
+      'visibility: visible !important'
+    ].join(';');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const style = document.createElement('style');
+    style.textContent = self.ThresholdContentStyles || '';
+    shadow.appendChild(style);
     root = document.createElement('div');
     root.id = 'threshold-content-root';
-    (document.body || document.documentElement).appendChild(root);
+    shadow.appendChild(root);
+    (document.body || document.documentElement).appendChild(host);
     return root;
   }
 

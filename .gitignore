@@ -1,6 +1,8 @@
 node_modules/
 image-search/
+__pycache__/
 .DS_Store
 *.log
 *.zip
 !threshold-chrome-extension.zip
+!downloads/threshold-chrome-extension.zip
