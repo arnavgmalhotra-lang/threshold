@@ -1,0 +1,6 @@
+node_modules/
+image-search/
+.DS_Store
+*.log
+*.zip
+!threshold-chrome-extension.zip

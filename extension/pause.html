@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Threshold — Pause before you scroll</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="pause-body">
+  <div class="pause-shell">
+    <header class="pause-topbar">
+      <a class="brand" href="dashboard.html" aria-label="Threshold dashboard"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">threshold</span></a>
+      <span class="local-pill">A pause, not a blocker</span>
+    </header>
+    <main class="pause-main">
+      <div class="pause-preview-note hidden" id="pause-preview-note">Interactive preview · in Chrome this opens the site with your chosen session.</div>
+      <div class="pause-site"><span class="pause-site-icon" id="pause-site-icon">ig</span><span id="pause-site-name">Instagram</span></div>
+      <div class="pause-scene" aria-hidden="true">
+        <div class="pause-arch"></div>
+        <span class="site-badge" id="pause-scene-icon">ig</span>
+      </div>
+      <div class="pause-count" id="pause-count" aria-live="polite">10</div>
+      <div class="pause-count-label" id="pause-count-label">seconds to decide</div>
+      <h1 class="pause-question" id="pause-question">Say what you<br>came for.</h1>
+      <p class="pause-subtitle">One small moment before the scroll. You can leave it closed, or choose what happens next.</p>
+
+      <form class="pause-form" id="pause-form">
+        <div class="field">
+          <label for="intention">Your intention</label>
+          <input id="intention" name="intention" type="text" maxlength="160" placeholder="Reply to Sam about Saturday" autocomplete="off" required>
+        </div>
+        <div class="reason-chips" aria-label="Intention shortcuts">
+          <button class="reason-chip" type="button" data-reason="Reply to someone">Reply to someone</button>
+          <button class="reason-chip" type="button" data-reason="Look one thing up">Look one thing up</button>
+          <button class="reason-chip" type="button" data-reason="Post something">Post something</button>
+          <button class="reason-chip" type="button" data-reason="Something else">Something else</button>
+        </div>
+        <div class="duration-label"><span>How long?</span><span id="remaining-label">30 min left today</span></div>
+        <div class="duration-options" id="duration-options" aria-label="Visit length"></div>
+        <div class="pause-error" id="pause-error" role="alert"></div>
+        <div class="pause-actions">
+          <button class="primary-button" id="continue-button" type="submit" disabled>Open Instagram</button>
+          <button class="secondary-button" id="cancel-button" type="button">Not now · Leave it closed</button>
+        </div>
+      </form>
+      <p class="pause-footnote">Your intention stays on this device. No account. No tracking.</p>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="shared.js"></script>
+  <script src="demo.js"></script>
+  <script src="api.js"></script>
+  <script src="pause.js"></script>
+</body>
+</html>

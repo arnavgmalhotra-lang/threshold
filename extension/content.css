@@ -1,0 +1,156 @@
+#threshold-content-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f4f1e8;
+  --threshold-ink: #f4f1e8;
+  --threshold-muted: #a8b0a5;
+  --threshold-green: #b7d7b0;
+}
+
+#threshold-content-root *,
+#threshold-content-root *::before,
+#threshold-content-root *::after { box-sizing: border-box; }
+
+#threshold-content-root button {
+  pointer-events: auto;
+  font: inherit;
+  cursor: pointer;
+}
+
+.threshold-pill {
+  pointer-events: auto;
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 44px));
+  padding: 9px 10px 9px 12px;
+  border: 1px solid rgba(244, 241, 232, .18);
+  border-radius: 16px;
+  background: rgba(18, 24, 20, .88);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .24);
+  backdrop-filter: blur(18px);
+  color: var(--threshold-ink);
+  font-size: 12px;
+}
+
+.threshold-pill-arch {
+  width: 25px;
+  height: 29px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--threshold-green);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  opacity: .9;
+}
+
+.threshold-pill-copy { min-width: 0; }
+.threshold-pill-site { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.threshold-pill-intention { color: var(--threshold-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+.threshold-pill-time { margin-left: auto; color: var(--threshold-green); font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.threshold-pill-end { border: 0; border-left: 1px solid rgba(244, 241, 232, .16); background: transparent; color: var(--threshold-muted); padding: 5px 4px 5px 10px; font-size: 11px; }
+.threshold-pill-end:hover { color: var(--threshold-ink); }
+
+.threshold-review-overlay {
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(173, 199, 181, .22), transparent 52%),
+    linear-gradient(180deg, #26332e 0%, #17221d 48%, #101511 100%);
+  color: var(--threshold-ink);
+}
+
+.threshold-review-card {
+  width: min(100%, 520px);
+  text-align: center;
+}
+
+.threshold-review-visual {
+  position: relative;
+  height: 210px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 232, .12);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, transparent 48%, rgba(8, 14, 10, .5) 49%, rgba(8, 14, 10, .85) 100%),
+    radial-gradient(ellipse at 50% 62%, #c4b68d 0%, #788b76 25%, #344b40 52%, transparent 70%),
+    linear-gradient(180deg, #33463e, #17231d);
+}
+
+.threshold-review-visual::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -45px;
+  height: 115px;
+  border-radius: 50% 50% 0 0;
+  background: #111a14;
+  transform: rotate(-4deg);
+}
+
+.threshold-review-arch {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: -26px;
+  width: 142px;
+  height: 182px;
+  transform: translateX(-50%);
+  border: 2px solid rgba(229, 235, 215, .55);
+  border-bottom: 0;
+  border-radius: 76px 76px 0 0;
+  box-shadow: 0 0 0 8px rgba(229, 235, 215, .035), 0 0 0 16px rgba(229, 235, 215, .025);
+}
+
+.threshold-review-site-icon {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 42px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 12px;
+  background: rgba(244, 241, 232, .92);
+  color: #1a241d;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, .2);
+}
+
+.threshold-review-eyebrow { margin: 0 0 8px; color: var(--threshold-green); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.threshold-review-title { margin: 0; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: clamp(30px, 5vw, 42px); font-weight: 400; letter-spacing: -.03em; }
+.threshold-review-intention { margin: 12px auto 22px; max-width: 390px; color: #c4ccc0; font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: 18px; font-style: italic; line-height: 1.4; }
+.threshold-review-actions { display: grid; gap: 9px; }
+.threshold-review-actions button { width: 100%; padding: 13px 16px; border: 1px solid rgba(244, 241, 232, .15); border-radius: 12px; background: rgba(244, 241, 232, .06); color: var(--threshold-ink); text-align: left; font-size: 14px; transition: background .18s, border-color .18s; }
+.threshold-review-actions button:hover { background: rgba(183, 215, 176, .14); border-color: rgba(183, 215, 176, .5); }
+.threshold-review-actions button:first-child { background: var(--threshold-green); border-color: var(--threshold-green); color: #17221b; font-weight: 700; }
+.threshold-review-actions button:first-child:hover { background: #c9e3c2; }
+.threshold-review-note { margin: 16px 0 0; color: #89958a; font-size: 11px; }
+
+@media (max-width: 600px) {
+  .threshold-pill { right: 12px; bottom: 12px; }
+  .threshold-pill-intention { max-width: 130px; }
+  .threshold-review-overlay { padding: 14px; }
+  .threshold-review-visual { height: 165px; }
+  .threshold-review-arch { width: 120px; height: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #threshold-content-root * { transition: none !important; }
+}

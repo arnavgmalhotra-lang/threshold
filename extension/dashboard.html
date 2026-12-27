@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Threshold — Your intentional browsing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="Threshold overview">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-word">threshold</span>
+        <span class="brand-tag">for Chrome</span>
+      </a>
+      <nav class="main-nav" aria-label="Dashboard sections">
+        <button class="nav-button active" type="button" data-view="overview">Overview</button>
+        <button class="nav-button" type="button" data-view="sites">Sites</button>
+        <button class="nav-button" type="button" data-view="sessions">Sessions</button>
+        <button class="nav-button" type="button" data-view="settings">Settings</button>
+      </nav>
+      <div class="topbar-right">
+        <span class="local-pill">Local &amp; private</span>
+        <button class="icon-button" type="button" data-action="open-pause" title="Preview the pause screen" aria-label="Preview the pause screen">
+          <svg view="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 20V10a5 5 0 0 1 10 0v10M4 20h16M10 20v-5a2 2 0 0 1 4 0v5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" id="view-overview" data-view-panel="overview">
+        <div class="page-header">
+          <p class="eyebrow">Your intentional browsing</p>
+          <h1 class="display-title">Make room for what <em>mattered.</em></h1>
+          <p class="page-subtitle">A pause, not a blocker. Notice the impulse, choose your minutes, and see what you actually came for.</p>
+        </div>
+        <div id="overview-content"></div>
+      </section>
+
+      <section class="view" id="view-sites" data-view-panel="sites">
+        <div class="page-header">
+          <p class="eyebrow">Your boundaries</p>
+          <h1 class="display-title">Choose your <em>thresholds.</em></h1>
+          <p class="page-subtitle">Pick the sites that pull you away. You can pause all of them together or give each one its own limit.</p>
+        </div>
+        <div id="sites-content"></div>
+      </section>
+
+      <section class="view" id="view-sessions" data-view-panel="sessions">
+        <div class="page-header">
+          <p class="eyebrow">Your journal</p>
+          <h1 class="display-title">See what you <em>came for.</em></h1>
+          <p class="page-subtitle">Every visit is a small reflection. There is no competition here—just an honest answer.</p>
+        </div>
+        <div id="sessions-content"></div>
+      </section>
+
+      <section class="view" id="view-settings" data-view-panel="settings">
+        <div class="page-header">
+          <p class="eyebrow">Make it yours</p>
+          <h1 class="display-title">A little structure. <em>A lot of choice.</em></h1>
+          <p class="page-subtitle">Tune the pause to your day. Your settings and history never leave this browser.</p>
+        </div>
+        <div id="settings-content"></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="shared.js"></script>
+  <script src="demo.js"></script>
+  <script src="api.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
