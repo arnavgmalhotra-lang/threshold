@@ -1,0 +1,10 @@
+{
+  "name": "threshold-for-chrome",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first intentional browsing pause for Chrome.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check extension/background.js && node --check extension/content.js && node --check extension/dashboard.js && node --check extension/popup.js && node --check extension/pause.js && node --check extension/shared.js && node --check extension/demo.js && node --check extension/api.js"
+  }
+}
