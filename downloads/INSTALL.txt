@@ -14,5 +14,9 @@ threshold-chrome-extension.zip
   5. Select the extracted folder itself—the folder containing manifest.json.
      Do not select the ZIP or an outer folder.
 
+If you previously installed an older Threshold extension, remove that entry
+from chrome://extensions before loading this updated ZIP. This avoids duplicate
+extensions and ensures the updated popup and overlay code is used.
+
 The standalone app and extension use separate local browser storage.
 Neither version provides system-wide blocking across Mac apps.

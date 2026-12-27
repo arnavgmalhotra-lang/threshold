@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Threshold — Intentional Browsing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A calm pause before distracting sites. Say what you came for, take your minutes, and check in honestly. Everything stays on your device.",
   "action": {
     "default_title": "Threshold — your intentional browsing",
